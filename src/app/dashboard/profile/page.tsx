@@ -33,19 +33,18 @@ export default function ProfilePage() {
 
   useEffect(() => {
     if (session?.user) {
-      fetch("/api/admin/artists")
+      fetch("/api/artist/profile")
         .then((r) => r.json())
         .then((data) => {
-          const my = data.find((a: any) => a.user?.email === session.user?.email);
-          if (my) {
-            setArtist(my);
+          if (data && !data.error) {
+            setArtist(data);
             setForm({
-              name: my.name || "",
-              bio: my.bio || "",
-              website: my.website || "",
-              instagram: my.instagram || "",
-              twitter: my.twitter || "",
-              spotify: my.spotify || "",
+              name: data.name || "",
+              bio: data.bio || "",
+              website: data.website || "",
+              instagram: data.instagram || "",
+              twitter: data.twitter || "",
+              spotify: data.spotify || "",
             });
           }
         })
@@ -57,10 +56,10 @@ export default function ProfilePage() {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await fetch("/api/admin", {
+      const res = await fetch("/api/artist/profile", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "updateProfile", ...form }),
+        body: JSON.stringify(form),
       });
       if (res.ok) setSaved(true);
     } catch {}

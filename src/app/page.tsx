@@ -3,7 +3,7 @@ import { Music, Globe, BarChart3, Upload } from "lucide-react";
 
 async function getTracks() {
   try {
-    const res = await fetch("http://localhost:3000/api/tracks", { cache: "no-store" });
+    const res = await fetch("/api/tracks", { cache: "no-store" });
     if (!res.ok) return [];
     return res.json();
   } catch {

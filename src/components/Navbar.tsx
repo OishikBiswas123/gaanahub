@@ -3,11 +3,16 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSession, signOut } from "next-auth/react";
-import { Music, Menu, X, LogOut, User, Shield } from "lucide-react";
+import { Music, Menu, X, LogOut, Shield } from "lucide-react";
 
 export default function Navbar() {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const handleSignOut = async () => {
+    await signOut({ redirect: false });
+    window.location.href = "/";
+  };
 
   return (
     <nav className="bg-gray-900/95 backdrop-blur border-b border-gray-800 sticky top-0 z-50">
@@ -19,8 +24,7 @@ export default function Navbar() {
           </Link>
 
           <div className="hidden md:flex items-center gap-6">
-            <Link href="/dashboard" className="text-gray-300 hover:text-white transition">Dashboard</Link>
-            {session?.user && (
+            {status === "authenticated" && session?.user && (
               <>
                 <Link href="/dashboard" className="text-gray-300 hover:text-white transition">Dashboard</Link>
                 {(session.user as any).role === "admin" && (
@@ -33,13 +37,15 @@ export default function Navbar() {
           </div>
 
           <div className="hidden md:flex items-center gap-3">
-            {session?.user ? (
+            {status === "authenticated" && session?.user ? (
               <div className="flex items-center gap-3">
                 <span className="text-gray-400 text-sm">{session.user.name || session.user.email}</span>
-                <button onClick={() => signOut({ callbackUrl: "/" })} className="text-gray-400 hover:text-white transition">
+                <button onClick={handleSignOut} className="text-gray-400 hover:text-white transition">
                   <LogOut className="w-5 h-5" />
                 </button>
               </div>
+            ) : status === "loading" ? (
+              <div className="w-20 h-5 bg-gray-800 rounded animate-pulse" />
             ) : (
               <>
                 <Link href="/login" className="text-gray-300 hover:text-white transition px-3 py-1.5">Login</Link>
@@ -56,8 +62,7 @@ export default function Navbar() {
 
       {mobileOpen && (
         <div className="md:hidden border-t border-gray-800 bg-gray-900 px-4 py-4 space-y-3">
-          <Link href="/dashboard" className="block text-gray-300 hover:text-white" onClick={() => setMobileOpen(false)}>Dashboard</Link>
-          {session?.user && (
+          {status === "authenticated" && session?.user && (
             <>
               <Link href="/dashboard" className="block text-gray-300 hover:text-white" onClick={() => setMobileOpen(false)}>Dashboard</Link>
               {(session.user as any).role === "admin" && (
@@ -65,8 +70,8 @@ export default function Navbar() {
               )}
             </>
           )}
-          {session?.user ? (
-            <button onClick={() => { signOut({ callbackUrl: "/" }); setMobileOpen(false); }} className="text-gray-300 hover:text-white">Sign Out</button>
+          {status === "authenticated" && session?.user ? (
+            <button onClick={() => { handleSignOut(); setMobileOpen(false); }} className="text-gray-300 hover:text-white">Sign Out</button>
           ) : (
             <>
               <Link href="/login" className="block text-gray-300 hover:text-white" onClick={() => setMobileOpen(false)}>Login</Link>
