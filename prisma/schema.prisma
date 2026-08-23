@@ -1,0 +1,159 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  name          String?
+  password      String
+  role          String    @default("artist")
+  isApproved    Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  artist        Artist?
+  tracks        Track[]
+  distributions Distribution[]
+  payouts       Payout[]
+}
+
+model Artist {
+  id          String   @id @default(uuid())
+  name        String
+  slug        String   @unique
+  bio         String?
+  avatar      String?
+  website     String?
+  instagram   String?
+  twitter     String?
+  spotify     String?
+  verified    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tracks      Track[]
+  albums      Album[]
+  payouts     Payout[]
+}
+
+model Track {
+  id            String      @id @default(uuid())
+  title         String
+  slug          String      @unique
+  isrc          String?
+  genre         String?
+  subGenre      String?
+  mood          String?
+  bpm           Int?
+  key           String?
+  releaseDate   DateTime?
+  audioFile     String
+  coverArt      String?
+  duration      Float?
+  status        String      @default("pending")
+  isExplicit    Boolean     @default(false)
+  tags          String?
+  lyrics        String?
+  countries     String?
+  platforms     String?
+  youtubeContentId Boolean  @default(false)
+  facebookAudio Boolean     @default(true)
+  instagramAudio Boolean    @default(true)
+  whatsappAudio Boolean     @default(true)
+  priceTier     String      @default("low")
+  releaseType   String      @default("fresh")
+  isrcOption    String      @default("manual")
+  songLanguage  String?
+  titleLanguage String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  artistId      String
+  artist        Artist      @relation(fields: [artistId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  albumId       String?
+  album         Album?      @relation(fields: [albumId], references: [id], onDelete: SetNull)
+  distributions Distribution[]
+  analytics     TrackAnalytics[]
+}
+
+model Album {
+  id          String    @id @default(uuid())
+  title       String
+  slug        String    @unique
+  coverArt    String?
+  releaseDate DateTime?
+  genre       String?
+  description String?
+  type        String    @default("album")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  artistId    String
+  artist      Artist    @relation(fields: [artistId], references: [id], onDelete: Cascade)
+  tracks      Track[]
+}
+
+model Distribution {
+  id          String   @id @default(uuid())
+  platform    String
+  status      String   @default("pending")
+  submittedAt DateTime @default(now())
+  completedAt DateTime?
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  trackId     String
+  track       Track    @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PlatformSettings {
+  id             String  @id @default(uuid())
+  key            String  @unique
+  value          String
+  updatedAt      DateTime @updatedAt
+}
+
+model TrackAnalytics {
+  id        String   @id @default(uuid())
+  trackId   String
+  track     Track    @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  month     String
+  streams   Int      @default(0)
+  downloads Int      @default(0)
+  likes     Int      @default(0)
+  saves     Int      @default(0)
+  revenue   Float    @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([trackId, month])
+}
+
+model Payout {
+  id          String   @id @default(uuid())
+  artistId    String
+  artist      Artist   @relation(fields: [artistId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount      Float
+  status      String   @default("pending")
+  requestedAt DateTime @default(now())
+  paidAt      DateTime?
+  notes       String?
+  bankName    String?
+  accountHolder String?
+  accountNumber String?
+  ifscCode    String?
+  upiId       String?
+  panNumber   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
