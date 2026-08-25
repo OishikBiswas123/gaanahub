@@ -3,17 +3,7 @@
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import Sidebar from "@/components/Sidebar";
-import { Shield, Users, Music, Settings, Loader2, CheckCircle, XCircle, Eye, ExternalLink, Wallet, BarChart3 } from "lucide-react";
-
-const sidebarItems = [
-  { label: "Overview", href: "/admin", icon: Shield },
-  { label: "Artists", href: "/admin/artists", icon: Users },
-  { label: "Tracks", href: "/admin/tracks", icon: Music },
-  { label: "Analytics", href: "/admin/analytics", icon: BarChart3 },
-  { label: "Payouts", href: "/admin/payouts", icon: Wallet },
-  { label: "Settings", href: "/admin/settings", icon: Settings },
-];
+import { Loader2, CheckCircle, XCircle, Eye } from "lucide-react";
 
 function formatDuration(s: number | null) {
   if (!s) return "0:00";
@@ -23,19 +13,14 @@ function formatDuration(s: number | null) {
 }
 
 export default function AdminTracksPage() {
-  const { data: session, status } = useSession();
+  const { data: session } = useSession();
   const router = useRouter();
   const [tracks, setTracks] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("all");
 
   useEffect(() => {
-    if (status === "unauthenticated") router.push("/login");
-    if (session && (session.user as any).role !== "admin") router.push("/dashboard");
-  }, [status, session, router]);
-
-  useEffect(() => {
-    fetch("/api/admin/tracks").then((r) => r.json()).then((d) => { setTracks(d); setLoading(false); }).catch(() => setLoading(false));
+    fetch("/api/admin/tracks").then((r) => r.json()).then((d) => { setTracks(d.tracks || []); setLoading(false); }).catch(() => setLoading(false));
   }, []);
 
   const updateStatus = async (trackId: string, newStatus: string) => {
@@ -49,13 +34,8 @@ export default function AdminTracksPage() {
 
   const filtered = tracks.filter((t) => filter === "all" || t.status === filter);
 
-  if (status === "loading") return <div className="flex items-center justify-center min-h-screen"><Loader2 className="w-8 h-8 text-red-400 animate-spin" /></div>;
-  if (!session) return null;
-
   return (
-    <div className="flex min-h-screen">
-      <Sidebar items={sidebarItems} />
-      <div className="flex-1 p-8">
+    <div className="p-8">
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-3xl font-bold">Manage Tracks</h1>
           <div className="flex gap-2">
@@ -120,7 +100,6 @@ export default function AdminTracksPage() {
             ))}
           </div>
         )}
-      </div>
     </div>
   );
 }

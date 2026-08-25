@@ -3,21 +3,10 @@
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
-import Sidebar from "@/components/Sidebar";
-import { LayoutDashboard, Upload, Music, Disc, User, Loader2, UploadCloud, Globe, Headphones, MonitorPlay, BarChart3, Wallet, ShieldCheck } from "lucide-react";
+import { Upload, Music, Loader2, UploadCloud, Globe, Headphones, MonitorPlay, ShieldCheck } from "lucide-react";
 import { PLATFORMS, COUNTRIES, LANGUAGES } from "@/lib/constants";
 import SecurityCheckModal from "@/components/SecurityCheckModal";
 import ReviewPublishModal from "@/components/ReviewPublishModal";
-
-const sidebarItems = [
-  { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Upload Track", href: "/dashboard/upload", icon: Upload },
-  { label: "My Tracks", href: "/dashboard/tracks", icon: Music },
-  { label: "My Albums", href: "/dashboard/albums", icon: Disc },
-  { label: "Analytics", href: "/dashboard/analytics", icon: BarChart3 },
-  { label: "Revenue", href: "/dashboard/revenue", icon: Wallet },
-  { label: "Profile", href: "/dashboard/profile", icon: User },
-];
 
 const genres = ["Pop", "Rock", "Hip-Hop", "R&B", "Electronic", "Jazz", "Classical", "Country", "Folk", "Metal", "Punk", "Reggae", "Latin", "World", "Other"];
 
@@ -69,10 +58,6 @@ export default function UploadPage() {
   const [facebookAudio, setFacebookAudio] = useState(true);
   const [instagramAudio, setInstagramAudio] = useState(true);
   const [whatsappAudio, setWhatsappAudio] = useState(true);
-
-  useEffect(() => {
-    if (status === "unauthenticated") router.push("/login");
-  }, [status, router]);
 
   const handleCoverChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -153,33 +138,24 @@ export default function UploadPage() {
     setLoading(false);
   };
 
-  if (status === "loading") {
-    return <div className="flex items-center justify-center min-h-screen"><Loader2 className="w-8 h-8 text-red-400 animate-spin" /></div>;
-  }
-  if (!session) return null;
-
   if (uploaded) {
     return (
-      <div className="flex min-h-screen">
-        <Sidebar items={sidebarItems} />
-        <div className="flex-1 p-8 flex items-center justify-center">
-          <div className="text-center">
-            <div className="text-6xl mb-4">🎉</div>
-            <h2 className="text-2xl font-bold mb-2">Track Uploaded!</h2>
-            <p className="text-gray-400 mb-6">Your track is pending admin review before going live.</p>
-            <button onClick={() => { setUploaded(false); setForm({ title: "", isrc: "", genre: "", subGenre: "", mood: "", bpm: "", key: "", releaseDate: "", isExplicit: false, tags: "", lyrics: "" }); setAudioFile(null); setCoverFile(null); setCoverPreview(""); setCountries(["WW"]); setPlatforms(["Spotify", "Apple Music", "iTunes", "YouTube Music", "Amazon Music", "Deezer", "Tidal", "Instagram", "Facebook", "WhatsApp"]); setYoutubeContentId(false); setFacebookAudio(true); setInstagramAudio(true); setWhatsappAudio(true); setIsrcOption("manual"); setPriceTier("low"); setReleaseType("fresh"); setSongLanguage(""); setTitleLanguage(""); }} className="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg transition">
-              Upload Another
-            </button>
-          </div>
+      <div className="p-8 flex items-center justify-center min-h-[calc(100vh-4rem)]">
+        <div className="text-center">
+          <div className="text-6xl mb-4">🎉</div>
+          <h2 className="text-2xl font-bold mb-2">Track Uploaded!</h2>
+          <p className="text-gray-400 mb-6">Your track is pending admin review before going live.</p>
+          <button onClick={() => { setUploaded(false); setForm({ title: "", isrc: "", genre: "", subGenre: "", mood: "", bpm: "", key: "", releaseDate: "", isExplicit: false, tags: "", lyrics: "" }); setAudioFile(null); setCoverFile(null); setCoverPreview(""); setCountries(["WW"]); setPlatforms(["Spotify", "Apple Music", "iTunes", "YouTube Music", "Amazon Music", "Deezer", "Tidal", "Instagram", "Facebook", "WhatsApp"]); setYoutubeContentId(false); setFacebookAudio(true); setInstagramAudio(true); setWhatsappAudio(true); setIsrcOption("manual"); setPriceTier("low"); setReleaseType("fresh"); setSongLanguage(""); setTitleLanguage(""); }} className="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg transition">
+            Upload Another
+          </button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen">
-      <Sidebar items={sidebarItems} />
-      <div className="flex-1 p-8">
+    <>
+    <div className="p-8">
         <h1 className="text-3xl font-bold mb-6">Upload Track</h1>
         <form onSubmit={(e) => { e.preventDefault(); if (!audioFile) { alert("Please select an audio file"); return; } performUpload(); }} className="max-w-3xl space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -545,6 +521,6 @@ export default function UploadPage() {
         }}
         loading={loading}
       />
-    </div>
+    </>
   );
 }

@@ -3,18 +3,7 @@
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import Sidebar from "@/components/Sidebar";
-import { LayoutDashboard, Upload, Music, Disc, User, Loader2, CheckCircle, Clock, XCircle, BarChart3, Wallet } from "lucide-react";
-
-const sidebarItems = [
-  { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Upload Track", href: "/dashboard/upload", icon: Upload },
-  { label: "My Tracks", href: "/dashboard/tracks", icon: Music },
-  { label: "My Albums", href: "/dashboard/albums", icon: Disc },
-  { label: "Analytics", href: "/dashboard/analytics", icon: BarChart3 },
-  { label: "Revenue", href: "/dashboard/revenue", icon: Wallet },
-  { label: "Profile", href: "/dashboard/profile", icon: User },
-];
+import { Music, Loader2, CheckCircle, Clock, XCircle, Pencil, Trash2 } from "lucide-react";
 
 function formatDuration(s: number | null) {
   if (!s) return "0:00";
@@ -33,31 +22,36 @@ const statusIcon = (status: string) => {
 };
 
 export default function MyTracksPage() {
-  const { data: session, status } = useSession();
+  const { data: session } = useSession();
   const router = useRouter();
   const [tracks, setTracks] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (status === "unauthenticated") router.push("/login");
-  }, [status, router]);
+  const [deleting, setDeleting] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
 
   useEffect(() => {
     if (session?.user) {
-      fetch("/api/tracks")
+      fetch("/api/tracks/mine")
         .then((r) => r.json())
-        .then((data) => { setTracks(data); setLoading(false); })
+        .then((data) => { setTracks(data.tracks || []); setLoading(false); })
         .catch(() => setLoading(false));
     }
   }, [session]);
 
-  if (status === "loading") return <div className="flex items-center justify-center min-h-screen"><Loader2 className="w-8 h-8 text-red-400 animate-spin" /></div>;
-  if (!session) return null;
+  const handleDelete = async (trackId: string) => {
+    setDeleting(trackId);
+    try {
+      const res = await fetch(`/api/tracks/${trackId}`, { method: "DELETE" });
+      if (res.ok) {
+        setTracks((prev) => prev.filter((t) => t.id !== trackId));
+        setConfirmDelete(null);
+      }
+    } catch {}
+    setDeleting(null);
+  };
 
   return (
-    <div className="flex min-h-screen">
-      <Sidebar items={sidebarItems} />
-      <div className="flex-1 p-8">
+    <div className="p-8">
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-3xl font-bold">My Tracks</h1>
           <a href="/dashboard/upload" className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm transition">Upload New</a>
@@ -88,11 +82,46 @@ export default function MyTracksPage() {
                   {statusIcon(track.status)}
                   <span className="text-sm text-gray-400 capitalize">{track.status}</span>
                 </div>
+                <div className="flex items-center gap-1">
+                  {track.status !== "approved" && (
+                    <a
+                      href={`/dashboard/tracks/${track.id}/edit`}
+                      className="p-2 text-gray-400 hover:text-white hover:bg-gray-700 rounded transition"
+                      title="Edit"
+                    >
+                      <Pencil className="w-4 h-4" />
+                    </a>
+                  )}
+                  {confirmDelete === track.id ? (
+                    <div className="flex items-center gap-1">
+                      <button
+                        onClick={() => handleDelete(track.id)}
+                        disabled={deleting === track.id}
+                        className="px-2 py-1 bg-red-600 hover:bg-red-700 text-white text-xs rounded transition"
+                      >
+                        {deleting === track.id ? "..." : "Yes"}
+                      </button>
+                      <button
+                        onClick={() => setConfirmDelete(null)}
+                        className="px-2 py-1 bg-gray-700 hover:bg-gray-600 text-white text-xs rounded transition"
+                      >
+                        No
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => setConfirmDelete(track.id)}
+                      className="p-2 text-gray-400 hover:text-red-400 hover:bg-gray-700 rounded transition"
+                      title="Delete"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
               </div>
             ))}
           </div>
         )}
-      </div>
     </div>
   );
 }

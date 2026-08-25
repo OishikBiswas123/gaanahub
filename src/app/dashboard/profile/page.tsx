@@ -3,21 +3,10 @@
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import Sidebar from "@/components/Sidebar";
-import { LayoutDashboard, Upload, Music, Disc, User, Loader2, Save, BarChart3, Wallet } from "lucide-react";
-
-const sidebarItems = [
-  { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Upload Track", href: "/dashboard/upload", icon: Upload },
-  { label: "My Tracks", href: "/dashboard/tracks", icon: Music },
-  { label: "My Albums", href: "/dashboard/albums", icon: Disc },
-  { label: "Analytics", href: "/dashboard/analytics", icon: BarChart3 },
-  { label: "Revenue", href: "/dashboard/revenue", icon: Wallet },
-  { label: "Profile", href: "/dashboard/profile", icon: User },
-];
+import { Loader2, Save } from "lucide-react";
 
 export default function ProfilePage() {
-  const { data: session, status } = useSession();
+  const { data: session, status, update } = useSession();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -26,10 +15,6 @@ export default function ProfilePage() {
   const [form, setForm] = useState({
     name: "", bio: "", website: "", instagram: "", twitter: "", spotify: "",
   });
-
-  useEffect(() => {
-    if (status === "unauthenticated") router.push("/login");
-  }, [status, router]);
 
   useEffect(() => {
     if (session?.user) {
@@ -61,18 +46,16 @@ export default function ProfilePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      if (res.ok) setSaved(true);
+      if (res.ok) {
+        await update({ name: form.name });
+        setSaved(true);
+      }
     } catch {}
     setLoading(false);
   };
 
-  if (status === "loading") return <div className="flex items-center justify-center min-h-screen"><Loader2 className="w-8 h-8 text-red-400 animate-spin" /></div>;
-  if (!session) return null;
-
   return (
-    <div className="flex min-h-screen">
-      <Sidebar items={sidebarItems} />
-      <div className="flex-1 p-8">
+    <div className="p-8">
         <h1 className="text-3xl font-bold mb-6">Artist Profile</h1>
 
         {saved && (
@@ -116,7 +99,6 @@ export default function ProfilePage() {
             Save Profile
           </button>
         </form>
-      </div>
     </div>
   );
 }

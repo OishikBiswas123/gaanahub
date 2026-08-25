@@ -2,17 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useSession, signOut } from "next-auth/react";
-import { Music, Menu, X, LogOut, Shield } from "lucide-react";
+import { useSession } from "next-auth/react";
+import { Music, Menu, X, Shield } from "lucide-react";
 
 export default function Navbar() {
   const { data: session, status } = useSession();
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  const handleSignOut = async () => {
-    await signOut({ redirect: false });
-    window.location.href = "/";
-  };
 
   return (
     <nav className="bg-gray-900/95 backdrop-blur border-b border-gray-800 sticky top-0 z-50">
@@ -37,16 +32,9 @@ export default function Navbar() {
           </div>
 
           <div className="hidden md:flex items-center gap-3">
-            {status === "authenticated" && session?.user ? (
-              <div className="flex items-center gap-3">
-                <span className="text-gray-400 text-sm">{session.user.name || session.user.email}</span>
-                <button onClick={handleSignOut} className="text-gray-400 hover:text-white transition">
-                  <LogOut className="w-5 h-5" />
-                </button>
-              </div>
-            ) : status === "loading" ? (
+            {status === "loading" ? (
               <div className="w-20 h-5 bg-gray-800 rounded animate-pulse" />
-            ) : (
+            ) : status === "authenticated" && session?.user ? null : (
               <>
                 <Link href="/login" className="text-gray-300 hover:text-white transition px-3 py-1.5">Login</Link>
                 <Link href="/register" className="bg-red-600 hover:bg-red-700 text-white px-4 py-1.5 rounded-lg transition">Register</Link>
@@ -70,9 +58,7 @@ export default function Navbar() {
               )}
             </>
           )}
-          {status === "authenticated" && session?.user ? (
-            <button onClick={() => { handleSignOut(); setMobileOpen(false); }} className="text-gray-300 hover:text-white">Sign Out</button>
-          ) : (
+          {!session?.user && (
             <>
               <Link href="/login" className="block text-gray-300 hover:text-white" onClick={() => setMobileOpen(false)}>Login</Link>
               <Link href="/register" className="block text-red-400 hover:text-red-300" onClick={() => setMobileOpen(false)}>Register</Link>

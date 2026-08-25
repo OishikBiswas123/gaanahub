@@ -69,12 +69,17 @@ export const {
     strategy: "jwt",
   },
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger, session }) {
       if (user) {
         token.role = (user as any).role;
         token.isApproved = (user as any).isApproved;
         token.id = user.id;
       }
+
+      if (trigger === "update" && session?.name) {
+        token.name = session.name;
+      }
+
       return token;
     },
     async session({ session, token }) {
@@ -82,6 +87,8 @@ export const {
         (session.user as any).role = token.role;
         (session.user as any).isApproved = token.isApproved;
         (session.user as any).id = token.id;
+        session.user.name = token.name as string;
+        session.user.email = token.email as string;
       }
       return session;
     },

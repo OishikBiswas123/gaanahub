@@ -61,6 +61,13 @@ export async function PATCH(request: NextRequest) {
       },
     });
 
+    if (name !== undefined) {
+      await prisma.user.update({
+        where: { id: (session.user as any).id },
+        data: { name },
+      });
+    }
+
     return NextResponse.json(updated);
   } catch (error) {
     return NextResponse.json(

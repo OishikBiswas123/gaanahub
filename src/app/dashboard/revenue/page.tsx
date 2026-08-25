@@ -3,18 +3,7 @@
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import Sidebar from "@/components/Sidebar";
-import { LayoutDashboard, Upload, Music, Disc, User, Loader2, BarChart3, Wallet, CheckCircle, Clock, XCircle, Building2, CreditCard } from "lucide-react";
-
-const sidebarItems = [
-  { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Upload Track", href: "/dashboard/upload", icon: Upload },
-  { label: "My Tracks", href: "/dashboard/tracks", icon: Music },
-  { label: "My Albums", href: "/dashboard/albums", icon: Disc },
-  { label: "Analytics", href: "/dashboard/analytics", icon: BarChart3 },
-  { label: "Revenue", href: "/dashboard/revenue", icon: Wallet },
-  { label: "Profile", href: "/dashboard/profile", icon: User },
-];
+import { Loader2, CheckCircle, Clock, XCircle, Building2, CreditCard, Wallet } from "lucide-react";
 
 function formatNumber(n: number) {
   if (n >= 1000000) return (n / 1000000).toFixed(1) + "M";
@@ -36,7 +25,7 @@ const statusBadge = (status: string) => {
 };
 
 export default function RevenuePage() {
-  const { data: session, status } = useSession();
+  const { data: session } = useSession();
   const router = useRouter();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -51,10 +40,6 @@ export default function RevenuePage() {
     upiId: "",
     panNumber: "",
   });
-
-  useEffect(() => {
-    if (status === "unauthenticated") router.push("/login");
-  }, [status, router]);
 
   const loadData = () => {
     fetch("/api/revenue")
@@ -91,13 +76,8 @@ export default function RevenuePage() {
     setRequesting(false);
   };
 
-  if (status === "loading") return <div className="flex items-center justify-center min-h-screen"><Loader2 className="w-8 h-8 text-red-400 animate-spin" /></div>;
-  if (!session) return null;
-
   return (
-    <div className="flex min-h-screen">
-      <Sidebar items={sidebarItems} />
-      <div className="flex-1 p-8">
+    <div className="p-8">
         <h1 className="text-3xl font-bold mb-6">Revenue & Payouts</h1>
 
         {loading ? (
@@ -290,7 +270,6 @@ export default function RevenuePage() {
             </div>
           </>
         )}
-      </div>
     </div>
   );
 }

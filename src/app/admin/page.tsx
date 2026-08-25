@@ -4,41 +4,23 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import Sidebar from "@/components/Sidebar";
-import { Shield, Users, Music, Disc, Clock, CheckCircle, Settings, Loader2, Wallet, BarChart3 } from "lucide-react";
-
-const sidebarItems = [
-  { label: "Overview", href: "/admin", icon: Shield },
-  { label: "Artists", href: "/admin/artists", icon: Users },
-  { label: "Tracks", href: "/admin/tracks", icon: Music },
-  { label: "Analytics", href: "/admin/analytics", icon: BarChart3 },
-  { label: "Payouts", href: "/admin/payouts", icon: Wallet },
-  { label: "Settings", href: "/admin/settings", icon: Settings },
-];
+import { Shield, Users, Music, Disc, Clock, CheckCircle, Settings } from "lucide-react";
 
 export default function AdminPage() {
-  const { data: session, status } = useSession();
+  const { data: session } = useSession();
   const router = useRouter();
   const [stats, setStats] = useState<any>(null);
-
-  useEffect(() => {
-    if (status === "unauthenticated") router.push("/login");
-    if (session && (session.user as any).role !== "admin") router.push("/dashboard");
-  }, [status, session, router]);
 
   useEffect(() => {
     fetch("/api/admin").then((r) => r.json()).then(setStats).catch(() => {});
   }, []);
 
-  if (status === "loading" || !stats) {
-    return <div className="flex items-center justify-center min-h-screen"><Loader2 className="w-8 h-8 text-red-400 animate-spin" /></div>;
+  if (!stats) {
+    return <div className="flex items-center justify-center min-h-screen"><div className="w-8 h-8 border-4 border-red-400 border-t-transparent rounded-full animate-spin" /></div>;
   }
-  if (!session) return null;
 
   return (
-    <div className="flex min-h-screen">
-      <Sidebar items={sidebarItems} />
-      <div className="flex-1 p-8">
+    <div className="p-8">
         <h1 className="text-3xl font-bold mb-6">Admin Dashboard</h1>
 
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
@@ -91,7 +73,6 @@ export default function AdminPage() {
             <p className="text-gray-400 text-sm mt-1">Configure pricing and platform options</p>
           </Link>
         </div>
-      </div>
     </div>
   );
 }

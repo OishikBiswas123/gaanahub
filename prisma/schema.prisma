@@ -20,6 +20,7 @@ model User {
   tracks        Track[]
   distributions Distribution[]
   payouts       Payout[]
+  passwordResets PasswordReset[]
 }
 
 model Artist {
@@ -156,4 +157,14 @@ model Payout {
   panNumber   String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+model PasswordReset {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
 }

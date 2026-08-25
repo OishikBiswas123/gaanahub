@@ -3,31 +3,16 @@
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import Sidebar from "@/components/Sidebar";
-import { Shield, Users, Music, Settings, Loader2, CheckCircle, XCircle, Wallet, BarChart3 } from "lucide-react";
-
-const sidebarItems = [
-  { label: "Overview", href: "/admin", icon: Shield },
-  { label: "Artists", href: "/admin/artists", icon: Users },
-  { label: "Tracks", href: "/admin/tracks", icon: Music },
-  { label: "Analytics", href: "/admin/analytics", icon: BarChart3 },
-  { label: "Payouts", href: "/admin/payouts", icon: Wallet },
-  { label: "Settings", href: "/admin/settings", icon: Settings },
-];
+import { Loader2, CheckCircle, XCircle } from "lucide-react";
 
 export default function AdminArtistsPage() {
-  const { data: session, status } = useSession();
+  const { data: session } = useSession();
   const router = useRouter();
   const [artists, setArtists] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (status === "unauthenticated") router.push("/login");
-    if (session && (session.user as any).role !== "admin") router.push("/dashboard");
-  }, [status, session, router]);
-
-  useEffect(() => {
-    fetch("/api/admin/artists").then((r) => r.json()).then((d) => { setArtists(d); setLoading(false); }).catch(() => setLoading(false));
+    fetch("/api/admin/artists").then((r) => r.json()).then((d) => { setArtists(d.artists || []); setLoading(false); }).catch(() => setLoading(false));
   }, []);
 
   const toggleApproval = async (userId: string, currentStatus: boolean) => {
@@ -39,13 +24,8 @@ export default function AdminArtistsPage() {
     setArtists(artists.map((a) => a.userId === userId ? { ...a, user: { ...a.user, isApproved: !currentStatus } } : a));
   };
 
-  if (status === "loading") return <div className="flex items-center justify-center min-h-screen"><Loader2 className="w-8 h-8 text-red-400 animate-spin" /></div>;
-  if (!session) return null;
-
   return (
-    <div className="flex min-h-screen">
-      <Sidebar items={sidebarItems} />
-      <div className="flex-1 p-8">
+    <div className="p-8">
         <h1 className="text-3xl font-bold mb-6">Manage Artists</h1>
 
         {loading ? (
@@ -83,7 +63,6 @@ export default function AdminArtistsPage() {
             ))}
           </div>
         )}
-      </div>
     </div>
   );
 }

@@ -3,20 +3,10 @@
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import Sidebar from "@/components/Sidebar";
-import { Shield, Users, Music, Settings, Loader2, Save, Wallet, BarChart3 } from "lucide-react";
-
-const sidebarItems = [
-  { label: "Overview", href: "/admin", icon: Shield },
-  { label: "Artists", href: "/admin/artists", icon: Users },
-  { label: "Tracks", href: "/admin/tracks", icon: Music },
-  { label: "Analytics", href: "/admin/analytics", icon: BarChart3 },
-  { label: "Payouts", href: "/admin/payouts", icon: Wallet },
-  { label: "Settings", href: "/admin/settings", icon: Settings },
-];
+import { Loader2, Save } from "lucide-react";
 
 export default function SettingsPage() {
-  const { data: session, status } = useSession();
+  const { data: session } = useSession();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -38,11 +28,6 @@ export default function SettingsPage() {
   });
 
   useEffect(() => {
-    if (status === "unauthenticated") router.push("/login");
-    if (session && (session.user as any).role !== "admin") router.push("/dashboard");
-  }, [status, session, router]);
-
-  useEffect(() => {
     fetch("/api/settings").then((r) => r.json()).then((d) => {
       setSettings((prev) => ({ ...prev, ...d }));
     }).catch(() => {});
@@ -60,13 +45,8 @@ export default function SettingsPage() {
     setTimeout(() => setSaved(false), 3000);
   };
 
-  if (status === "loading") return <div className="flex items-center justify-center min-h-screen"><Loader2 className="w-8 h-8 text-red-400 animate-spin" /></div>;
-  if (!session) return null;
-
   return (
-    <div className="flex min-h-screen">
-      <Sidebar items={sidebarItems} />
-      <div className="flex-1 p-8">
+    <div className="p-8">
         <h1 className="text-3xl font-bold mb-6">Platform Settings</h1>
 
         {saved && (
@@ -166,7 +146,6 @@ export default function SettingsPage() {
             Save Settings
           </button>
         </div>
-      </div>
     </div>
   );
 }

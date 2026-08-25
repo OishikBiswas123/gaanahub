@@ -3,8 +3,7 @@
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import Sidebar from "@/components/Sidebar";
-import { LayoutDashboard, Upload, Music, Disc, User, Loader2, BarChart3, Wallet } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import {
   ResponsiveContainer,
   BarChart,
@@ -15,17 +14,7 @@ import {
   CartesianGrid,
   AreaChart,
   Area,
-} from "recharts";
-
-const sidebarItems = [
-  { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Upload Track", href: "/dashboard/upload", icon: Upload },
-  { label: "My Tracks", href: "/dashboard/tracks", icon: Music },
-  { label: "My Albums", href: "/dashboard/albums", icon: Disc },
-  { label: "Analytics", href: "/dashboard/analytics", icon: BarChart3 },
-  { label: "Revenue", href: "/dashboard/revenue", icon: Wallet },
-  { label: "Profile", href: "/dashboard/profile", icon: User },
-];
+  } from "recharts";
 
 function formatNumber(n: number) {
   if (n >= 1000000) return (n / 1000000).toFixed(1) + "M";
@@ -34,14 +23,10 @@ function formatNumber(n: number) {
 }
 
 export default function AnalyticsPage() {
-  const { data: session, status } = useSession();
+  const { data: session } = useSession();
   const router = useRouter();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (status === "unauthenticated") router.push("/login");
-  }, [status, router]);
 
   useEffect(() => {
     fetch("/api/analytics")
@@ -50,13 +35,8 @@ export default function AnalyticsPage() {
       .catch(() => setLoading(false));
   }, []);
 
-  if (status === "loading") return <div className="flex items-center justify-center min-h-screen"><Loader2 className="w-8 h-8 text-red-400 animate-spin" /></div>;
-  if (!session) return null;
-
   return (
-    <div className="flex min-h-screen">
-      <Sidebar items={sidebarItems} />
-      <div className="flex-1 p-8">
+    <div className="p-8">
         <h1 className="text-3xl font-bold mb-6">Song Performance Analytics</h1>
 
         {loading ? (
@@ -164,7 +144,6 @@ export default function AnalyticsPage() {
             </div>
           </>
         )}
-      </div>
     </div>
   );
 }

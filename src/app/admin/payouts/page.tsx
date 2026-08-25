@@ -3,17 +3,7 @@
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import Sidebar from "@/components/Sidebar";
-import { Shield, Users, Music, Settings, Wallet, BarChart3, Loader2, CheckCircle, XCircle, Building2, CreditCard } from "lucide-react";
-
-const sidebarItems = [
-  { label: "Overview", href: "/admin", icon: Shield },
-  { label: "Artists", href: "/admin/artists", icon: Users },
-  { label: "Tracks", href: "/admin/tracks", icon: Music },
-  { label: "Analytics", href: "/admin/analytics", icon: BarChart3 },
-  { label: "Payouts", href: "/admin/payouts", icon: Wallet },
-  { label: "Settings", href: "/admin/settings", icon: Settings },
-];
+import { CheckCircle, XCircle, Building2, CreditCard } from "lucide-react";
 
 function formatNumber(n: number) {
   if (n >= 1000000) return (n / 1000000).toFixed(1) + "M";
@@ -26,18 +16,13 @@ function formatDate(d: string) {
 }
 
 export default function AdminPayoutsPage() {
-  const { data: session, status } = useSession();
+  const { data: session } = useSession();
   const router = useRouter();
   const [payouts, setPayouts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (status === "unauthenticated") router.push("/login");
-    if (session && (session.user as any).role !== "admin") router.push("/dashboard");
-  }, [status, session, router]);
-
-  useEffect(() => {
-    fetch("/api/admin/payouts").then((r) => r.json()).then((d) => { setPayouts(d); setLoading(false); }).catch(() => setLoading(false));
+    fetch("/api/admin/payouts").then((r) => r.json()).then((d) => { setPayouts(d.payouts || []); setLoading(false); }).catch(() => setLoading(false));
   }, []);
 
   const updateStatus = async (payoutId: string, newStatus: string) => {
@@ -49,15 +34,10 @@ export default function AdminPayoutsPage() {
     setPayouts(payouts.map((p) => p.id === payoutId ? { ...p, status: newStatus, paidAt: newStatus === "paid" ? new Date().toISOString() : null } : p));
   };
 
-  if (status === "loading") return <div className="flex items-center justify-center min-h-screen"><Loader2 className="w-8 h-8 text-red-400 animate-spin" /></div>;
-  if (!session) return null;
-
   const pendingCount = payouts.filter((p) => p.status === "pending").length;
 
   return (
-    <div className="flex min-h-screen">
-      <Sidebar items={sidebarItems} />
-      <div className="flex-1 p-8">
+    <div className="p-8">
         <h1 className="text-3xl font-bold mb-6">Payout Requests {pendingCount > 0 && <span className="text-red-400 text-xl ml-2">({pendingCount} pending)</span>}</h1>
 
         {loading ? (
@@ -128,7 +108,6 @@ export default function AdminPayoutsPage() {
             ))}
           </div>
         )}
-      </div>
     </div>
   );
 }
