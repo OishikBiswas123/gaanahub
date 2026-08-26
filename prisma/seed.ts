@@ -1,12 +1,12 @@
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "../src/generated/prisma/client";
-import { PrismaLibSql } from "@prisma/adapter-libsql";
+import { PrismaPg } from "@prisma/adapter-pg";
 
-const libsql = new PrismaLibSql({
-  url: "file:./dev.db",
+const pg = new PrismaPg({
+  connectionString: process.env.DATABASE_URL!,
 });
 
-const prisma = new PrismaClient({ adapter: libsql });
+const prisma = new PrismaClient({ adapter: pg });
 
 async function main() {
   const adminEmail = process.env.ADMIN_EMAIL || "admin@musicdist.com";

@@ -36,7 +36,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="max-w-7xl mx-auto px-4 py-16">
+      <section id="features" className="max-w-7xl mx-auto px-4 py-16">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-20">
           <div className="text-center p-6">
             <Upload className="w-10 h-10 text-red-400 mx-auto mb-4" />
@@ -56,7 +56,7 @@ export default async function HomePage() {
         </div>
 
         {featured.length > 0 && (
-          <div>
+          <div id="releases">
             <h2 className="text-3xl font-bold mb-8">Latest Releases</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
               {featured.map((track: any) => (

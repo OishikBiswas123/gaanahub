@@ -25,8 +25,9 @@ export default function AdminAnalyticsPage() {
 
   useEffect(() => {
     fetch("/api/admin/tracks").then((r) => r.json()).then((d) => {
-      setTracks(d);
-      if (d.length > 0) setForm((f) => ({ ...f, trackId: d[0].id }));
+      const trackList = d.tracks || [];
+      setTracks(trackList);
+      if (trackList.length > 0) setForm((f) => ({ ...f, trackId: trackList[0].id }));
       setLoading(false);
     }).catch(() => setLoading(false));
   }, []);
